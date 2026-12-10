@@ -4,12 +4,13 @@ import { spawn } from "node:child_process";
 import { BOT_DIR } from "./paths";
 
 // Same ports job_bot.py's make_driver() opens (--remote-debugging-port), bound to 127.0.0.1 by Chrome.
-export const PORTS: Record<string, number> = { naukri: 9301, linkedin: 9302, direct: 9303 };
+export const PORTS: Record<string, number> = { naukri: 9301, linkedin: 9302, direct: 9303, upwork: 9304 };
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const START_URL: Record<string, string> = {
   naukri: "https://www.naukri.com/nlogin/login",
   linkedin: "https://www.linkedin.com/login",
   direct: "https://www.google.com",
+  upwork: "https://www.upwork.com/ab/account-security/login",
 };
 
 type Target = { id: string; type: string; url: string; title: string; webSocketDebuggerUrl: string };

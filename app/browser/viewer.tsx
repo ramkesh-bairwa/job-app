@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 
-const PROFILES = ["naukri", "linkedin", "direct"] as const;
+const PROFILES = ["naukri", "linkedin", "direct", "upwork"] as const;
 type Info = { running: boolean; url: string; title: string; loginBrowser: boolean };
 
 export default function Viewer() {
