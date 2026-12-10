@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
 
 type Mail = { uid: number; from: string; fromEmail: string; subject: string; date: string; kind: string };
 
@@ -14,11 +15,10 @@ export default function Inbox() {
   async function load(fresh = false) {
     setLoading(true);
     setErr("");
-    const r = await fetch(`/api/inbox${fresh ? "?fresh=1" : ""}`);
-    const j = await r.json().catch(() => ({ error: "Inbox read failed" }));
+    const r = await api<{ mails: Mail[] }>(`/api/inbox${fresh ? "?fresh=1" : ""}`, {}, 60000);
     setLoading(false);
-    if (j.error) setErr(j.error);
-    else setMails(j.mails);
+    if (!r.ok || !r.data) setErr(r.error);
+    else setMails(r.data.mails);
   }
   useEffect(() => {
     load();

@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { api } from "@/lib/api";
 
 type P = { key: string; label: string; hint: string; target: boolean };
 type Run = { id: string; platform: string; pid: number; log: string; started: string; running: boolean; target?: number };
@@ -13,12 +14,18 @@ export default function Control({ platforms }: { platforms: P[] }) {
   const [busy, setBusy] = useState("");
   const [logFile, setLogFile] = useState("");
   const logRef = useRef<HTMLPreElement>(null);
+  const [offline, setOffline] = useState("");
+  const inFlight = useRef(false);
 
   const refresh = useCallback(async () => {
-    const r = await fetch(`/api/run${logFile ? `?log=${encodeURIComponent(logFile)}` : ""}`, { cache: "no-store" });
-    if (r.status === 401) return (location.href = "/login");
-    const j = await r.json();
-    setSt(j);
+    if (inFlight.current) return; // never stack requests while the connection is slow
+    inFlight.current = true;
+    const r = await api<State>(`/api/run${logFile ? `?log=${encodeURIComponent(logFile)}` : ""}`);
+    inFlight.current = false;
+    if (r.ok && r.data) {
+      setSt(r.data);
+      setOffline("");
+    } else if (r.status !== 401) setOffline(r.error);
   }, [logFile]);
 
   useEffect(() => {
@@ -36,21 +43,26 @@ export default function Control({ platforms }: { platforms: P[] }) {
     if (!confirm(`${p.label} par apply shuru karu?${p.target ? ` Target: ${target}` : ""}`)) return;
     setBusy(p.key);
     setMsg(null);
-    const r = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ platform: p.key, target }) });
-    const j = await r.json();
+    const r = await api<{ run: Run }>("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ platform: p.key, target }) });
     setBusy("");
-    if (!r.ok) setMsg({ type: "error", text: j.error });
-    else {
+    if (!r.ok || !r.data) {
+      // the request may still have reached the Mac: the status poll below shows if the run started
+      setMsg({ type: "error", text: `${r.error} Neeche "Chal rahe hain" dekh lena, dobara click se pehle.` });
+    } else {
       setMsg({ type: "notice", text: `${p.label} shuru ho gaya. Neeche live log dekh.` });
-      setLogFile(j.run.log);
+      setLogFile(r.data.run.log);
     }
     refresh();
   }
 
   async function stop(pid: number) {
     if (!confirm("Ye run band karu?")) return;
-    await fetch(`/api/run?pid=${pid}`, { method: "DELETE" });
-    setMsg({ type: "notice", text: "Band karne ka signal bhej diya. Bot Chrome band karke 10–20 sec me ruk jayega." });
+    const r = await api(`/api/run?pid=${pid}`, { method: "DELETE" });
+    setMsg(
+      r.ok
+        ? { type: "notice", text: "Band karne ka signal bhej diya. Bot Chrome band karke 10–20 sec me ruk jayega." }
+        : { type: "error", text: r.error },
+    );
     setTimeout(refresh, 1500);
   }
 
@@ -59,6 +71,7 @@ export default function Control({ platforms }: { platforms: P[] }) {
 
   return (
     <>
+      {offline && <div className="error">⚠ {offline}</div>}
       {msg && <div className={msg.type}>{msg.text}</div>}
 
       <div className="tiles" style={{ marginBottom: 16 }}>

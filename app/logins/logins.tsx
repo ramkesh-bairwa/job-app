@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
 
 type L = { site: "linkedin" | "naukri"; label: string; savedAt: number; has: string[]; last: { text: string; ok: boolean | null; at: number } };
 
@@ -12,8 +13,9 @@ export default function Logins() {
   const [msg, setMsg] = useState<{ type: string; text: string } | null>(null);
 
   async function load() {
-    const j = await (await fetch("/api/logins", { cache: "no-store" })).json();
-    setList(j.logins || []);
+    const r = await api<{ logins: L[] }>("/api/logins");
+    if (r.ok && r.data) setList(r.data.logins || []);
+    else setMsg({ type: "error", text: r.error });
   }
   useEffect(() => {
     load();
@@ -21,11 +23,10 @@ export default function Logins() {
 
   async function save(site: L["site"]) {
     const values = Object.fromEntries(FIELDS[site].map((f) => [f, vals[`${site}.${f}`] || ""]));
-    const r = await fetch("/api/logins", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ site, values }) });
-    const j = await r.json();
-    if (!r.ok) return setMsg({ type: "error", text: j.error });
+    const r = await api<{ logins: L[] }>("/api/logins", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ site, values }) });
+    if (!r.ok || !r.data) return setMsg({ type: "error", text: r.error });
     setVals({});
-    setList(j.logins);
+    setList(r.data.logins);
     setMsg({ type: "notice", text: "Login save ho gaya. Ab 'Apply now' se run start kar, bot ye login use karega." });
   }
 
