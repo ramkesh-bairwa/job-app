@@ -148,3 +148,4 @@ button:disabled { opacity: .5; cursor: not-allowed; }
   .brand { padding: 0 0 8px; }
   .main { padding: 16px; }
 }
+.brow { display: flex; align-items: center; }

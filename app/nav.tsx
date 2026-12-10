@@ -6,6 +6,7 @@ const LINKS = [
   ["/", "Dashboard"],
   ["/run", "▶ Apply now"],
   ["/logins", "Logins"],
+  ["/browser", "Browser"],
   ["/applications", "Applications"],
   ["/companies", "Companies"],
   ["/emails", "Emails"],
