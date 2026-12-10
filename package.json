@@ -1,0 +1,23 @@
+{
+  "name": "job-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Web dashboard + control panel for Ramkesh's job_bot (LinkedIn, Naukri, company sites, email)",
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start -p 3001"
+  },
+  "dependencies": {
+    "csv-parse": "^7.0.3",
+    "imapflow": "^1.0.170",
+    "next": "^15.5.29",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.1.0",
+    "typescript": "^5.7.0"
+  }
+}
