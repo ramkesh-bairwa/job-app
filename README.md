@@ -35,7 +35,7 @@ brew install cloudflared
 cloudflared tunnel --url http://localhost:3001
 ```
 
-It prints an `https://….trycloudflare.com` link. Open that link anywhere and log in with the password. Keep the Mac on and unlocked while the bot runs, or Naukri slows down.
+Live at **https://job-app.glamofashion.com**: nginx on the VPS (187.126.117.103) proxies to a reverse SSH tunnel (`ssh -N -R 127.0.0.1:3901:127.0.0.1:3001 root@187.126.117.103`) from this Mac. HTTPS comes from Let's Encrypt (certbot).
 
 ## Safety
 
